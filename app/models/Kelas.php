@@ -1,0 +1,109 @@
+<?php
+
+class Kelas
+{
+    private $conn;
+
+    public function __construct()
+    {
+        $this->conn = Database::getConnection();
+    }
+
+    public function getAll($page = 1, $limit = 5, $search = null, $sort = null)
+    {
+        try {
+            $offset = ($page - 1) * $limit;
+
+            $sql = "SELECT * FROM tb_kelas WHERE is_deleted = 0";
+            $params = [];
+            $paramTypes = "";
+
+            if (!empty($search)) {
+                $sql .= " AND nama_kelas LIKE ?";
+                $params[] = "%$search%";
+                $paramTypes .= "s";
+            }
+
+            if ($sort === "nama_kelas_asc") {
+                $sql .= " ORDER BY nama_kelas ASC";
+            } elseif ($sort === "nama_desc") {
+                $sql .= " ORDER BY nama_kelas DESC";
+            }
+
+            $sql .= " LIMIT ?, ?";
+            $params[] = $offset;
+            $params[] = $limit;
+            $paramTypes .= "ii";
+
+            $stmt = $this->conn->prepare($sql);
+
+            $stmt->bind_param($paramTypes, ...$params);
+
+            $stmt->execute();
+            return $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+        } catch (mysqli_sql_exception $e) {
+            return $e;
+        }
+    }
+
+    public function fetchAllAvailable()
+    {
+        $result = $this->conn->query("SELECT * FROM tb_kelas WHERE is_deleted = 0");
+        return $result->fetch_all(MYSQLI_ASSOC);
+    }
+
+    public function getTotal()
+    {
+        try {
+            $result = $this->conn->query("SELECT count(*) FROM tb_kelas WHERE is_deleted = 0");
+            return $result->fetch_assoc();
+        } catch (mysqli_sql_exception $e) {
+            return $e;
+        }
+    }
+
+    public function find($idKelas)
+    {
+        try {
+            $stmt = $this->conn->prepare("SELECT * FROM tb_kelas WHERE id_kelas = ? AND is_deleted = 0");
+            $stmt->bind_param("i", $idKelas);
+            $stmt->execute();
+            return $stmt->get_result()->fetch_assoc();
+        } catch (mysqli_sql_exception $e) {
+            return $e;
+        }
+    }
+
+    public function insert($namaKelas)
+    {
+        try {
+            $stmt = $this->conn->prepare("INSERT INTO tb_kelas (nama_kelas) VALUES (?)");
+            $stmt->bind_param("s", $namaKelas);
+            return $stmt->execute();
+        } catch (mysqli_sql_exception $e) {
+            return $e;
+        }
+    }
+
+    public function update($idKelas, $namaKelas)
+    {
+        try {
+            $stmt = $this->conn->prepare("UPDATE tb_kelas SET nama_kelas = ? WHERE id_kelas = ?");
+            $stmt->bind_param("si", $namaKelas, $idKelas);
+            return $stmt->execute();
+        } catch (mysqli_sql_exception $e) {
+            return $e;
+        }
+    }
+
+    public function delete($idKelas)
+    {
+        try {
+            $stmt = $this->conn->prepare("UPDATE tb_kelas SET is_deleted = 1 WHERE id_kelas = ?");
+            $stmt->bind_param("i", $idKelas);
+            return $stmt->execute();
+        } catch (mysqli_sql_exception $e) {
+            return $e;
+        }
+    }
+}
