@@ -44,7 +44,7 @@ class Siswa
                 $sql .= " ORDER BY id_kelas ASC";
             } elseif ($sort === "kelas_asc") {
                 $sql .= " ORDER BY id_kelas DESC";
-            } 
+            }
 
             $sql .= " LIMIT ?, ?";
             $params[] = $offset;
@@ -66,6 +66,21 @@ class Siswa
     {
         $result = $this->conn->query("SELECT * FROM tb_siswa WHERE is_deleted = 0");
         return $result->fetch_all(MYSQLI_ASSOC);
+    }
+
+    public function fetchByKelas($idKelas)
+    {
+        $stmt = $this->conn->prepare("SELECT * FROM tb_siswa WHERE is_deleted = 0 AND id_kelas = ?");
+        $stmt->bind_param("i", $idKelas);
+        $stmt->execute();
+        return $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+    }
+    public function totalByKelas($idKelas)
+    {
+        $stmt = $this->conn->prepare("SELECT count(*) FROM tb_siswa WHERE is_deleted = 0 AND id_kelas = ?");
+        $stmt->bind_param("i", $idKelas);
+        $stmt->execute();
+    return $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
     }
 
     public function getTotal()
@@ -93,14 +108,14 @@ class Siswa
     public function insert($nis, $namaSiswa, $gender, $tanggalLahir, $email, $noHp, $foto, $idKelas)
     {
         try {
-            $stmt = $this->conn->prepare("INSERT INTO tb_siswa (nis, nama_siswa, gender, tanggal_lahir, email, no_hp, foto, id_kelas) VALUES (?)");
+            $stmt = $this->conn->prepare("INSERT INTO tb_siswa (nis, nama_siswa, gender, tanggal_lahir, email, no_hp, foto, id_kelas) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
             $stmt->bind_param("issssisi", $nis, $namaSiswa, $gender, $tanggalLahir, $email, $noHp, $foto, $idKelas);
             return $stmt->execute();
         } catch (mysqli_sql_exception $e) {
             return $e;
         }
     }
-    
+
     public function update($idSiswa, $nis, $namaSiswa, $gender, $tanggalLahir, $email, $noHp, $foto, $idKelas)
     {
         try {

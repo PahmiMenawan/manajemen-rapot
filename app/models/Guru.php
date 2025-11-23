@@ -90,22 +90,22 @@ class Guru
         }
     }
 
-    public function insert($nip, $namaGuru, $password, $gender, $foto, $email, $idKelas)
+    public function insert($nip, $namaGuru, $gender, $foto, $email, $idKelas)
     {
         try {
-            $stmt = $this->conn->prepare("INSERT INTO tb_guru (nip, nama_guru, password, gender, foto, email, id_kelas) VALUES (?, ?, ?, ?, ?, ?, ?)");
-            $stmt->bind_param("isssssi", $nip, $namaGuru, $password, $gender, $foto, $email, $idKelas);
+            $stmt = $this->conn->prepare("INSERT INTO tb_guru (nip, nama_guru, gender, foto, email, id_kelas) VALUES (?, ?, ?, ?, ?, ?)");
+            $stmt->bind_param("issssi", $nip, $namaGuru, $gender, $foto, $email, $idKelas);
             return $stmt->execute();
         } catch (mysqli_sql_exception $e) {
             return $e;
         }
     }
 
-    public function update($idGuru, $nip, $namaGuru, $password, $gender, $foto, $email, $idKelas)
+    public function update($idGuru, $nip, $namaGuru, $gender, $foto, $email, $idKelas)
     {
         try {
-            $stmt = $this->conn->prepare("UPDATE tb_guru SET nip = ?, nama_guru = ?, password = ?, gender = ?, foto = ?, email = ?, id_kelas = ? WHERE id_guru = ?");
-            $stmt->bind_param("issssssii",  $nip, $namaGuru, $password, $gender, $foto, $email, $idKelas, $idGuru);
+            $stmt = $this->conn->prepare("UPDATE tb_guru SET nip = ?, nama_guru = ?, gender = ?, foto = ?, email = ?, id_kelas = ? WHERE id_guru = ?");
+            $stmt->bind_param("issssii",  $nip, $namaGuru, $gender, $foto, $email, $idKelas, $idGuru);
             return $stmt->execute();
         } catch (mysqli_sql_exception $e) {
             return $e;

@@ -26,7 +26,7 @@ class Kelas
 
             if ($sort === "nama_kelas_asc") {
                 $sql .= " ORDER BY nama_kelas ASC";
-            } elseif ($sort === "nama_desc") {
+            } elseif ($sort === "nama_kelas_desc") {
                 $sql .= " ORDER BY nama_kelas DESC";
             }
 

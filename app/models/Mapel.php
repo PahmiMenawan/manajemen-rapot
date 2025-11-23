@@ -56,6 +56,26 @@ class Mapel
         return $result->fetch_all(MYSQLI_ASSOC);
     }
 
+    public function fetchBelumDinilaiOlehSiswa($idSiswa)
+    {
+        $sql = "
+        SELECT m.*
+        FROM tb_mapel m
+        LEFT JOIN tb_penilaian p
+            ON p.id_mapel = m.id_mapel
+            AND p.id_siswa = ?
+        WHERE m.is_deleted = 0
+          AND p.id_mapel IS NULL;
+    ";
+
+        $stmt = $this->conn->prepare($sql);
+        $stmt->bind_param("i", $idSiswa);
+        $stmt->execute();
+
+        return $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+    }
+
+
     public function getTotal()
     {
         try {
